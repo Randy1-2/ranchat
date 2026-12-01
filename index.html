@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover lets the green header go under the iPhone notch -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- APP NAME (1 of 3): change the text between <title> tags -->
+  <title>ChatApp</title>
+
+  <!-- THEME COLOR: the colour of the phone's status bar. Keep equal to --brand in styles.css -->
+  <meta name="theme-color" content="#075E54">
+  <meta name="description" content="A lightweight real-time chat app.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon-32.png">
+
+  <!-- iPhone "Add to Home Screen" support -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- APP NAME (2 of 3): name shown under the iPhone home-screen icon -->
+  <meta name="apple-mobile-web-app-title" content="ChatApp">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Icon sprite (tiny inline SVGs, no icon library needed) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 01-4.4 2.26 5.403 5.403 0 01-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></symbol>
+</svg>
+
+<div id="banner" hidden></div>
+
+<main id="app">
+
+  <!-- ============ SCREEN 1: LOGIN / SIGN UP ============ -->
+  <section id="screen-auth" class="screen" hidden>
+    <div class="auth-top">
+      <div class="logo"><svg><use href="#i-chat"/></svg></div>
+      <h1 class="app-name">ChatApp</h1>
+    </div>
+    <div class="auth-card">
+      <div class="tabs">
+        <button type="button" data-mode="login" class="on">Log in</button>
+        <button type="button" data-mode="signup">Create account</button>
+      </div>
+      <form id="auth-form">
+        <label id="lbl-name" hidden>Profile name
+          <input id="in-name" class="field" maxlength="30" placeholder="e.g. Kwame" autocomplete="nickname">
+        </label>
+        <label>Username
+          <input id="in-user" class="field" maxlength="20" placeholder="letters, numbers, _ or ."
+                 autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </label>
+        <label>Password
+          <input id="in-pass" class="field" type="password" placeholder="at least 6 characters"
+                 autocomplete="current-password">
+        </label>
+        <p id="auth-error" class="error"></p>
+        <button id="auth-submit" class="btn" type="submit">Log in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ SCREEN 2: CHAT LIST ============ -->
+  <section id="screen-list" class="screen" hidden>
+    <header class="bar">
+      <div class="head-text">
+        <div class="title app-name">ChatApp</div>
+        <div class="subtitle" id="me-line"></div>
+      </div>
+      <button id="btn-theme" class="icon-btn" aria-label="Toggle dark mode"><svg><use href="#i-moon"/></svg></button>
+      <button id="btn-menu" class="icon-btn" aria-label="Menu"><svg><use href="#i-more"/></svg></button>
+    </header>
+    <div id="chat-list"></div>
+    <div id="empty" class="empty" hidden>
+      <p><b>No chats yet</b></p>
+      <p>Tap the green <b>+</b> button to create a group or join one with a code.</p>
+    </div>
+    <button id="fab" class="fab" aria-label="New chat"><svg><use href="#i-plus"/></svg></button>
+  </section>
+
+  <!-- ============ SCREEN 3: CHAT ============ -->
+  <section id="screen-chat" class="screen" hidden>
+    <header class="bar">
+      <button id="btn-back" class="icon-btn" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <div id="chat-avatar" class="avatar sm"></div>
+      <div id="btn-info" class="head-text clickable">
+        <div class="title" id="chat-title"></div>
+        <div class="subtitle" id="chat-sub"></div>
+      </div>
+      <button id="btn-chat-menu" class="icon-btn" aria-label="Group info"><svg><use href="#i-more"/></svg></button>
+    </header>
+    <div id="messages"></div>
+    <!-- Shown only while editing a sent message -->
+    <div id="edit-bar" hidden><span>✏️ Editing message</span><button type="button" id="edit-cancel" aria-label="Cancel edit">✕</button></div>
+    <form id="composer">
+      <textarea id="in-msg" rows="1" placeholder="Message" maxlength="2000"></textarea>
+      <button id="btn-send" class="send" type="submit" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+    </form>
+  </section>
+
+</main>
+
+<!-- Bottom sheet used for menus and pop-ups -->
+<div id="sheet-backdrop" hidden><div id="sheet"></div></div>
+<div id="toast"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
